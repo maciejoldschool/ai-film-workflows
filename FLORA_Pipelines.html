@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLORA Pre-Baked Pipelines — Gulliver's Travels</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --card: #1c1c1c;
+      --border: #272727;
+      --accent: #e8c87a;
+      --accent2: #7ab8e8;
+      --green: #6dbf6d;
+      --purple: #b07ae8;
+      --text: #e2e2e2;
+      --muted: #777;
+      --fauna-bg: #0e0e1a;
+      --fauna-border: #2a2a4a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Georgia', serif; font-size: 15px; line-height: 1.75; }
+
+    header {
+      background: linear-gradient(135deg, #0d0d0d 0%, #0d0a1a 100%);
+      border-bottom: 1px solid var(--purple);
+      padding: 56px 40px 44px;
+      text-align: center;
+    }
+    header .label { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 4px; color: var(--purple); margin-bottom: 14px; text-transform: uppercase; }
+    header h1 { font-size: 2.6em; font-weight: normal; color: #fff; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.88em; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 56px 28px; }
+
+    .intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      padding: 24px 28px;
+      margin-bottom: 56px;
+      border-radius: 4px;
+    }
+    .intro p { color: #bbb; margin-bottom: 10px; }
+    .intro p:last-child { margin-bottom: 0; }
+
+    /* Pipeline index */
+    .pipeline-index {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 56px;
+    }
+    .index-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+    .index-item:hover { border-color: var(--purple); }
+    .index-num { font-family: 'Courier New', monospace; font-size: 10px; color: var(--purple); letter-spacing: 2px; white-space: nowrap; }
+    .index-name { font-size: 0.9em; color: #ccc; }
+
+    /* Pipeline card */
+    .pipeline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 56px;
+      overflow: hidden;
+    }
+    .pipeline-header {
+      padding: 26px 30px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .pipeline-num {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--purple);
+      background: rgba(176,122,232,0.08);
+      border: 1px solid rgba(176,122,232,0.25);
+      padding: 6px 12px;
+      border-radius: 3px;
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+    .pipeline-title h2 { font-size: 1.35em; font-weight: normal; color: #fff; margin-bottom: 4px; }
+    .pipeline-title .io {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pipeline-title .io span.in { color: var(--accent); }
+    .pipeline-title .io span.arr { color: var(--border); }
+    .pipeline-title .io span.out { color: var(--green); }
+
+    .pipeline-body { padding: 26px 30px; }
+
+    /* Node flow diagram */
+    .node-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+      padding: 16px 18px;
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .nf-node {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 3px;
+    }
+    .nf-node.source { background: rgba(232,200,122,0.1); border: 1px solid rgba(232,200,122,0.3); color: var(--accent); }
+    .nf-node.image { background: rgba(109,191,109,0.1); border: 1px solid rgba(109,191,109,0.3); color: var(--green); }
+    .nf-node.video { background: rgba(122,184,232,0.1); border: 1px solid rgba(122,184,232,0.3); color: var(--accent2); }
+    .nf-node.text { background: rgba(176,122,232,0.1); border: 1px solid rgba(176,122,232,0.3); color: var(--purple); }
+    .nf-node.output { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #ccc; }
+    .nf-node.parallel { background: rgba(232,200,122,0.05); border: 1px dashed rgba(232,200,122,0.2); color: #aaa; }
+    .nf-arrow { color: var(--muted); font-family: monospace; font-size: 14px; }
+
+    /* Two column layout */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 6px; }
+
+    /* Build steps */
+    .build-steps h3 {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-list { list-style: none; padding: 0; }
+    .step-list li {
+      display: flex;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #1a1a1a;
+      font-size: 0.875em;
+      color: #bbb;
+      align-items: flex-start;
+    }
+    .step-list li:last-child { border-bottom: none; }
+    .step-list li .sn {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      color: var(--accent);
+      background: rgba(232,200,122,0.08);
+      border: 1px solid rgba(232,200,122,0.2);
+      padding: 2px 7px;
+      border-radius: 2px;
+      white-space: nowrap;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .step-list li .st strong { color: #ddd; }
+    .step-list li .st code {
+      font-family: 'Courier New', monospace;
+      font-size: 0.88em;
+      color: #96cc96;
+      background: rgba(109,191,109,0.06);
+      padding: 1px 5px;
+      border-radius: 2px;
+    }
+
+    /* FAUNA prompt */
+    .fauna-block h3 {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--fauna-border);
+    }
+    .fauna-prompt {
+      background: var(--fauna-bg);
+      border: 1px solid var(--fauna-border);
+      border-radius: 4px;
+      padding: 18px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8em;
+      color: #b8b0e0;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+    .fauna-prompt .kw { color: var(--purple); font-weight: bold; }
+    .fauna-prompt .val { color: #96cc96; }
+    .fauna-prompt .node { color: var(--accent2); }
+
+    /* Settings row */
+    .settings-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .setting-pill {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: #1a1a14;
+      border: 1px solid #3a3820;
+      color: var(--accent);
+    }
+    .setting-pill span { color: var(--muted); }
+
+    footer {
+      text-align: center; padding: 36px; color: var(--muted);
+      font-size: 0.78em; font-family: 'Courier New', monospace;
+      border-top: 1px solid var(--border); letter-spacing: 1px;
+    }
+
+    /* Section dividers */
+    .section-divider {
+      margin: 72px 0 48px;
+      padding: 22px 0 18px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-divider .sec-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--accent2);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-divider h2 { font-size: 1.55em; font-weight: normal; color: #fff; margin-bottom: 8px; }
+    .section-divider p { color: var(--muted); font-size: 0.9em; line-height: 1.65; max-width: 720px; }
+
+    /* Multi-shot pipeline style */
+    .pipeline.multishot { border-color: #1a2a3a; }
+    .pipeline.multishot .pipeline-header { background: #0d151f; }
+    .pipeline.multishot .pipeline-num {
+      color: var(--accent2);
+      background: rgba(122,184,232,0.08);
+      border-color: rgba(122,184,232,0.25);
+    }
+
+    /* Claude Skill pipeline style */
+    .pipeline.skill { border-color: #231535; }
+    .pipeline.skill .pipeline-header { background: #130e1c; }
+    .pipeline.skill .pipeline-num {
+      color: #c9a0ff;
+      background: rgba(176,122,232,0.1);
+      border-color: rgba(176,122,232,0.35);
+    }
+
+    /* Temporal formula box */
+    .temporal-formula {
+      background: #090e1a;
+      border: 1px solid #1e3558;
+      border-radius: 4px;
+      padding: 18px 22px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8em;
+      color: #7ab8e8;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+    .temporal-formula .tf-placeholder { color: #4a7aaa; font-style: italic; }
+
+    /* Scene example box */
+    .scene-example-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent2);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .scene-example { color: #7aadce; }
+
+    /* Skill input grid */
+    .skill-inputs { margin-bottom: 20px; }
+    .skill-inputs-title {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .skill-input-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .skill-input-card {
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+    .sic-num {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .sic-label { font-size: 0.8em; color: #ddd; font-weight: bold; margin-bottom: 4px; }
+    .sic-hint { font-size: 0.75em; color: #666; font-style: italic; line-height: 1.5; }
+
+    /* Skill system prompt box */
+    .skill-system-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--fauna-border);
+    }
+
+    /* Skill conversation example */
+    .skill-convo-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .convo-box {
+      background: var(--fauna-bg);
+      border: 1px solid var(--fauna-border);
+      border-radius: 4px;
+      padding: 18px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78em;
+      line-height: 2;
+      white-space: pre-wrap;
+    }
+    .convo-human { color: var(--accent); }
+    .convo-claude { color: #c0a8e8; }
+
+    /* Index section labels */
+    .index-section-label {
+      grid-column: 1 / -1;
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 8px 0 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="label">FLORA · Pre-Baked Pipelines</div>
+  <h1>Node Workflows for Participants</h1>
+  <p>Gulliver's Travels Production · Ready-to-run FLORA pipelines · Manual build + FAUNA prompt for each</p>
+</header>
+
+<div class="container">
+
+  <div class="intro">
+    <p>Each pipeline below can be built in FLORA in two ways: by hand (step-by-step node construction) or automatically via the FAUNA agent prompt. Pre-bake all pipelines before the session so participants can start from a working canvas and focus on creative decisions, not node wiring.</p>
+    <p>Copy the FAUNA prompt, open FLORA, press <strong>⌘/</strong> to open FAUNA, paste, and confirm. FAUNA will build the full workflow automatically.</p>
+  </div>
+
+  <!-- INDEX -->
+  <div class="pipeline-index">
+    <a class="index-item" href="#p01"><span class="index-num">PIPELINE 01</span><span class="index-name">Actor Photo → Character Reference Sheet</span></a>
+    <a class="index-item" href="#p02"><span class="index-num">PIPELINE 02</span><span class="index-name">Reference Photo → Prop Sheet</span></a>
+    <a class="index-item" href="#p03"><span class="index-num">PIPELINE 03</span><span class="index-name">Location Photo → Location Sheet</span></a>
+    <a class="index-item" href="#p04"><span class="index-num">PIPELINE 04</span><span class="index-name">Costume Photo → Costume Sheet</span></a>
+    <a class="index-item" href="#p05"><span class="index-num">PIPELINE 05</span><span class="index-name">Script Text → Shot List</span></a>
+    <a class="index-item" href="#p06"><span class="index-num">PIPELINE 06</span><span class="index-name">Multi-Reference → Storyboard Panel</span></a>
+    <a class="index-item" href="#p07"><span class="index-num">PIPELINE 07</span><span class="index-name">Character Consistency Pass</span></a>
+    <a class="index-item" href="#p08"><span class="index-num">PIPELINE 08</span><span class="index-name">Storyboard → 4-Model Video Comparison</span></a>
+    <a class="index-item" href="#p09"><span class="index-num">PIPELINE 09</span><span class="index-name">Batch Storyboard → Video (All Shots)</span></a>
+    <a class="index-item" href="#p10"><span class="index-num">PIPELINE 10</span><span class="index-name">Video Clip → 4K Upscale</span></a>
+    <div class="index-section-label">Section B · Multi-Shot Video Pipeline</div>
+    <a class="index-item" href="#p11"><span class="index-num">PIPELINE 11</span><span class="index-name">Keyframe → 15s Animated Scene (Temporal Prompt)</span></a>
+    <a class="index-item" href="#p12"><span class="index-num">PIPELINE 12</span><span class="index-name">Scene Continuation (Extend from Previous Clip)</span></a>
+    <div class="index-section-label">Section C · Claude Skill</div>
+    <a class="index-item" href="#p13"><span class="index-num">PIPELINE 13</span><span class="index-name">Claude Skill — Scene → Seedance 2.0 Prompt</span></a>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 01 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p01">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 01</span>
+      <div class="pipeline-title">
+        <h2>Actor Photo → Character Reference Sheet</h2>
+        <div class="io">
+          <span class="in">INPUT: actor photograph</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: turnaround reference sheet (4 generations)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">📷 Source Image<br><small>actor photo</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🗂 4 outputs</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node.</strong> Upload the actor photograph. Label it with the actor's name.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Image Nodes</strong> side by side. Set all to model <code>Nano Banana Pro</code>.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> the Source Image node output to the character reference input of all 4 Image Nodes.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Paste the Character Sheet prompt</strong> into all 4 nodes. Set aspect ratio to <code>16:9</code> (landscape, wide panel layout). Set resolution to <code>4K</code>.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Set generation count</strong> to 1 per node (4 total outputs). Give each node a different seed or leave random.</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Label the group</strong> "[Actor Name] — Character Sheet." Group all 5 nodes into a container.</span></li>
+            <li><span class="sn">07</span><span class="st"><strong>Run all 4 nodes.</strong> Select the best output sheet. Pin it as the character reference for this actor across all subsequent pipelines.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a character reference sheet pipeline for an actor photo.
+
+Add a Source Image node — label it "[ACTOR NAME] Photo". I will upload the photo after.
+
+Add 4 Image Nodes connected to that source, all using Nano Banana Pro, aspect ratio 16:9, resolution 4K.
+
+Set this prompt on all 4 nodes:
+
+"Create a professional character reference sheet based strictly on the uploaded reference image. Use a clean, neutral plain background, technical model turnaround layout. Two horizontal rows: top row has four full-body standing views (front, left profile, right profile, back). Bottom row has three close-up portraits (front, left profile, right profile). Consistent identity, A-pose, consistent lighting, no text labels, no background clutter, print-ready."
+
+Label each Image Node "Sheet Attempt 1" through "Sheet Attempt 4".
+
+Group all nodes into a container labelled "[ACTOR NAME] — Character Sheet Pipeline".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model <span>Nano Banana Pro</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Resolution <span>4K</span></span>
+        <span class="setting-pill">Nodes <span>4 × Image</span></span>
+        <span class="setting-pill">Repeat per actor</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 02 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p02">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 02</span>
+      <div class="pipeline-title">
+        <h2>Reference Photo → Prop Sheet</h2>
+        <div class="io">
+          <span class="in">INPUT: prop photograph + prop name</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: multi-view prop reference sheet (4 generations)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">📷 Source Image<br><small>prop photo</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Flux 2 Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Flux 2 Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Flux 2 Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Flux 2 Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🗂 4 outputs</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node.</strong> Upload the prop photograph. Label it with the prop name.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Image Nodes.</strong> Set model to <code>Flux 2 Pro</code>.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> the Source Image to all 4 Image Nodes as the image reference input.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Paste the Prop Sheet prompt</strong> into all 4 nodes. Replace <code>[PROP NAME]</code> with the actual prop name. Set aspect ratio to <code>16:9</code>.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Set resolution</strong> to 2K minimum. Label nodes "Prop Sheet 1–4."</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Group</strong> into a container labelled "[Prop Name] — Prop Sheet Pipeline."</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a prop reference sheet pipeline.
+
+Add a Source Image node — label it "[PROP NAME] Photo". I will upload the photo.
+
+Add 4 Image Nodes connected to that source, model Flux 2 Pro, aspect ratio 16:9, resolution 2K.
+
+Set this prompt on all 4 nodes — replace [PROP NAME] with the actual prop:
+
+"Create a professional prop reference sheet of [PROP NAME]. Show it as a clean production asset on a neutral plain background. Four views in a grid: front, side, back, three-quarter. One close-up detail panel showing surface features, materials, construction. Consistent scale, colour, finish, and texture across every view. Even studio lighting, soft shadow separation, catalog-style clarity. No hands, no environment, no text labels."
+
+Label nodes "Prop Sheet 1" through "Prop Sheet 4". Group all into "[PROP NAME] — Prop Sheet Pipeline".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model <span>Flux 2 Pro</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Resolution <span>2K</span></span>
+        <span class="setting-pill">Nodes <span>4 × Image</span></span>
+        <span class="setting-pill">Repeat per prop</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 03 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p03">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 03</span>
+      <div class="pipeline-title">
+        <h2>Location Photo → Location Sheet</h2>
+        <div class="io">
+          <span class="in">INPUT: location photo or Google Maps screenshot</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: 4-view production design board</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">📷 Source Image<br><small>location photo</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Imagen 4</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Imagen 4</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Imagen 4</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Imagen 4</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🗂 4 outputs</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node.</strong> Upload location photo or Google Maps screenshot. Label with location name.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Image Nodes.</strong> Set model to <code>Imagen 4</code> for photorealistic environment rendering.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> the Source Image to all 4 nodes as image reference.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Paste the Location Sheet prompt</strong> into all 4 nodes. Replace <code>[LOCATION NAME]</code>. Set aspect ratio to <code>16:9</code>.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Set resolution</strong> to 2K. Label nodes "Location Sheet 1–4."</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Group</strong> into container "[Location Name] — Location Sheet Pipeline."</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a location reference sheet pipeline.
+
+Add a Source Image node — label it "[LOCATION NAME] Reference". I will upload a photo or Google Maps screenshot.
+
+Add 4 Image Nodes connected to that source, model Imagen 4, aspect ratio 16:9, resolution 2K.
+
+Set this prompt on all 4 nodes — replace [LOCATION NAME]:
+
+"Create a professional location reference sheet of [LOCATION NAME]. Production design board layout, multiple coordinated views of the same location: wide establishing shot, medium shot showing main spatial relationships, detail shot of a key environmental element, secondary angle clarifying depth and layout. Consistent architecture, materials, colour palette, atmospheric conditions across all panels. Cinematic realistic lighting, clear spatial logic, accurate perspective. No people, no motion blur, no text labels."
+
+Label nodes "Location Sheet 1" through "Location Sheet 4". Group all into "[LOCATION NAME] — Location Sheet Pipeline".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model <span>Imagen 4</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Resolution <span>2K</span></span>
+        <span class="setting-pill">Nodes <span>4 × Image</span></span>
+        <span class="setting-pill">Repeat per location</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 04 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p04">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 04</span>
+      <div class="pipeline-title">
+        <h2>Costume Photo → Costume Sheet</h2>
+        <div class="io">
+          <span class="in">INPUT: costume photograph</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: wardrobe design board with fabric swatches</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">📷 Source Image<br><small>costume photo</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🗂 4 outputs</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node.</strong> Upload costume photograph. Label "[Character] Costume."</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Image Nodes.</strong> Set model to <code>Nano Banana Pro</code>.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> Source Image to all 4 nodes.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Paste the Costume Sheet prompt.</strong> Replace <code>[CHARACTER NAME]</code>. Aspect ratio <code>16:9</code>, resolution 2K.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Label</strong> nodes "Costume Sheet 1–4." Group into "[Character] — Costume Sheet Pipeline."</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a costume reference sheet pipeline.
+
+Add a Source Image node — label it "[CHARACTER NAME] Costume Photo". I will upload the photo.
+
+Add 4 Image Nodes connected to that source, model Nano Banana Pro, aspect ratio 16:9, resolution 2K.
+
+Set this prompt on all 4 nodes — replace [CHARACTER NAME]:
+
+"Create a professional costume reference sheet for [CHARACTER NAME]'s costume. Production wardrobe design board, neutral plain background. Panels: front full-body view, back full-body view, three-quarter view, flat-lay of individual garment pieces. Detail panel with close-up fabric swatches, textures, and key accessories. Consistent colour, texture, wear level across all panels. Even studio lighting with soft shadow separation. Neutral mannequin or flat lay only — no background clutter, no text labels, no other characters."
+
+Label "Costume Sheet 1" through "Costume Sheet 4". Group all into "[CHARACTER NAME] — Costume Sheet Pipeline".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model <span>Nano Banana Pro</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Resolution <span>2K</span></span>
+        <span class="setting-pill">Nodes <span>4 × Image</span></span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 05 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p05">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 05</span>
+      <div class="pipeline-title">
+        <h2>Script Text → Shot List</h2>
+        <div class="io">
+          <span class="in">INPUT: shooting script (text)</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: formatted shot list with all metadata fields</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node text">📝 Text Node<br><small>script input</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node text">💬 Text Node<br><small>LLM — shot breakdown</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">📋 Shot list output</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add a Text Node (input).</strong> Paste the full shooting script. Label it "Shooting Script."</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add a second Text Node (LLM).</strong> Connect the first node's output as context input.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Set the LLM prompt</strong> on the second node — see FAUNA prompt below for the full instruction text. Choose a capable text model (GPT-4o or Gemini 1.5 Pro).</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Label</strong> the output node "Shot List Output." Run the node. Copy the output to Google Sheets.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Group</strong> both nodes into "Script → Shot List Pipeline."</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a script-to-shot-list pipeline.
+
+Add a Text Node labelled "Shooting Script" — I will paste the script text into it.
+
+Add a second Text Node labelled "Shot List Output" connected to the first, using a strong LLM model.
+
+Set this instruction prompt on the second node:
+
+"You are a film production assistant. Read the shooting script provided and break it into a complete shot list. For every shot output a table row with these columns:
+
+Shot ID | Shot Type | Action Description | Dialogue (or 'No dialogue') | Sound Description | Sound Design Note | Characters Present | Location | Props/Costumes | LED Stage Flag (leave blank)
+
+Shot ID format: S[scene number]-SH[shot number]. Be specific and complete. Include every shot implied by the script, not just those explicitly named."
+
+Group both nodes into a container labelled "Script → Shot List Pipeline".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Nodes <span>2 × Text</span></span>
+        <span class="setting-pill">Model <span>GPT-4o or Gemini 1.5 Pro</span></span>
+        <span class="setting-pill">Output <span>copy to Google Sheets</span></span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 06 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p06">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 06</span>
+      <div class="pipeline-title">
+        <h2>Multi-Reference → Storyboard Panel</h2>
+        <div class="io">
+          <span class="in">INPUT: character sheet + location sheet + style preset + sketch/description</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: photorealistic storyboard panel (4 variations)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">👤 Character Sheet</span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">🌍 Location Sheet</span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">🎨 Style Preset</span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">✏️ Sketch/Text</span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 × 4 Image Nodes<br><small>Nano Banana Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🎞 4 panel variations</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add 4 Source Image nodes:</strong> (1) best character sheet, (2) best location sheet, (3) style reference image, (4) storyboard sketch or photo of sketch. Label each clearly.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Image Nodes,</strong> model <code>Nano Banana Pro</code>. Aspect ratio <code>16:9</code>, resolution 2K.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect all 4 source nodes</strong> to each Image Node: character sheet → character reference, location sheet → image reference, style → style preset, sketch → composition reference.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Set prompt</strong> on all 4 Image Nodes — include shot ID, shot type, and action description from the shot list. Use specific framing instructions from the storyboard sketch.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Label</strong> each Image Node "Panel [Shot ID] — Var 1" through "Var 4."</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Duplicate this group</strong> for every shot in the shot list. Update source images and prompt per shot.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a storyboard panel pipeline for one shot.
+
+I will select 4 source image nodes on the canvas before running this: a character sheet, a location sheet, a style reference image, and a rough storyboard sketch. Use all 4 as inputs.
+
+Add 4 Image Nodes, model Nano Banana Pro, aspect ratio 16:9, resolution 2K.
+
+Connect the selected source nodes to each Image Node as follows:
+- character sheet → character reference input
+- location sheet → image reference input
+- style reference → style input
+- storyboard sketch → composition reference input
+
+Set this base prompt on all 4 nodes (I will edit the bracketed parts per shot):
+
+"Cinematic still for shot [SHOT ID]. [SHOT TYPE] — [ACTION DESCRIPTION]. Match the character identity from the character reference exactly. Match the environment from the location reference exactly. Follow the composition from the storyboard sketch. Apply the visual style from the style reference: colour palette, lighting, rendering approach. Aspect ratio 16:9, photorealistic, no text, no watermarks."
+
+Label nodes "Panel [SHOT ID] — Var 1" through "Var 4". Group all into "Storyboard — [SHOT ID]".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model <span>Nano Banana Pro</span></span>
+        <span class="setting-pill">Inputs <span>4 source images</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Nodes <span>4 × Image</span></span>
+        <span class="setting-pill">Duplicate per shot</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 07 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p07">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 07</span>
+      <div class="pipeline-title">
+        <h2>Character Consistency Pass</h2>
+        <div class="io">
+          <span class="in">INPUT: storyboard panel + character reference sheet</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: identity-corrected panel</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎞 Storyboard Panel</span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">👤 Character Sheet</span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Flux Kontext Max</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🖼 Image Node<br><small>Ideogram Character</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">✅ Corrected panel</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node (A):</strong> the storyboard panel that needs a consistency fix. Label "Panel to Fix."</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add Source Image node (B):</strong> the approved character reference sheet. Label "Character Reference."</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Add Image Node 1,</strong> model <code>Flux Kontext Max</code>. Connect (A) as the image input. Connect (B) as the reference input. Prompt: correct the character's face and proportions to match the reference, preserve the composition and background exactly.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Add Image Node 2,</strong> model <code>Ideogram Character</code>. Connect the output of Node 1 as input. Connect (B) as the face reference. Prompt: transfer the character identity from the reference to the subject in this image. Preserve all other visual elements.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Label</strong> Node 1 "Spatial Fix" and Node 2 "Face Consistency." Group into "Consistency Pass — [Shot ID]."</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a character consistency correction pipeline.
+
+I will select 2 source image nodes before running: the storyboard panel that needs fixing, and the approved character reference sheet.
+
+Step 1 — Add an Image Node, model Flux Kontext Max, connected to both selected nodes. Set this prompt:
+"Edit this image to correct the character's face and body proportions to match the character reference exactly. Preserve the shot composition, background, lighting, and all non-character elements unchanged."
+
+Label it "Step 1 — Spatial Fix".
+
+Step 2 — Add a second Image Node, model Ideogram Character, connected to the output of Step 1 and the character reference sheet. Set this prompt:
+"Transfer the face identity from the reference image to the character in this image. Preserve everything else: pose, clothing, background, lighting."
+
+Label it "Step 2 — Face Identity".
+
+Connect them in sequence. Group both into "Consistency Pass — [SHOT ID]".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Node 1 <span>Flux Kontext Max</span></span>
+        <span class="setting-pill">Node 2 <span>Ideogram Character</span></span>
+        <span class="setting-pill">Nodes <span>2 chained Image</span></span>
+        <span class="setting-pill">Apply to any inconsistent panel</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 08 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p08">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 08</span>
+      <div class="pipeline-title">
+        <h2>Storyboard → 4-Model Video Comparison</h2>
+        <div class="io">
+          <span class="in">INPUT: storyboard panel + action prompt</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: 4 video clips from different models — choose the best</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎞 Storyboard Panel</span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node video">🎬 Video Node<br><small>Kling 2.6 Pro</small></span>
+        <span class="nf-arrow"> </span>
+        <span class="nf-node video">🎬 Video Node<br><small>Veo 3.1</small></span>
+        <span class="nf-arrow"> </span>
+        <span class="nf-node video">🎬 Video Node<br><small>Runway Gen-4 Turbo</small></span>
+        <span class="nf-arrow"> </span>
+        <span class="nf-node video">🎬 Video Node<br><small>Seedance</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🎬 × 4 clips</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image node</strong> with the approved storyboard panel. Label "[Shot ID] Panel."</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add 4 Video Nodes</strong> side by side. Set models: Node A = <code>Kling 2.6 Pro</code>, Node B = <code>Veo 3.1</code>, Node C = <code>Runway Gen-4 Turbo</code>, Node D = <code>Seedance</code>.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> the Source Image to all 4 Video Nodes as the starting frame.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Set the same action prompt</strong> on all 4 nodes. Use the action description from the shot list. Duration: 5 seconds. Aspect ratio: 16:9.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Label</strong> nodes "Kling," "Veo," "Runway," "Seedance." Group into "Video Comparison — [Shot ID]."</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Run all 4.</strong> Compare outputs. Select the best clip for the editing timeline. Duplicate this group for each shot.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a video model comparison pipeline for one shot.
+
+I will select the approved storyboard panel image node on the canvas.
+
+Add 4 Video Nodes all connected to that source image as the starting frame:
+- Node 1: model Kling 2.6 Pro, label "Kling 2.6 Pro"
+- Node 2: model Veo 3.1, label "Veo 3.1"
+- Node 3: model Runway Gen-4 Turbo, label "Runway Gen-4 Turbo"
+- Node 4: model Seedance, label "Seedance"
+
+All nodes: duration 5 seconds, aspect ratio 16:9.
+
+Set this prompt on all 4 nodes (I will fill in the brackets):
+"[ACTION DESCRIPTION]. Camera: [CAMERA MOVEMENT]. Environment: [BRIEF LOCATION DESCRIPTION]. Cinematic quality, consistent with the starting frame, natural motion, no jump cuts."
+
+Group all into "Video Comparison — [SHOT ID]".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Models <span>Kling 2.6 · Veo 3.1 · Runway Gen-4 · Seedance</span></span>
+        <span class="setting-pill">Duration <span>5s</span></span>
+        <span class="setting-pill">Aspect <span>16:9</span></span>
+        <span class="setting-pill">Duplicate per shot</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 09 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p09">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 09</span>
+      <div class="pipeline-title">
+        <h2>Batch Storyboard → Video (All Shots)</h2>
+        <div class="io">
+          <span class="in">INPUT: all approved storyboard panels</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: one video clip per shot, best model per shot type</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎞 Panel S01</span>
+        <span class="nf-node source">🎞 Panel S02</span>
+        <span class="nf-node source">🎞 Panel S03</span>
+        <span class="nf-node parallel">… all panels</span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node video">🎬 Video Node × N<br><small>model per shot type</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🎬 Full clip set</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Arrange all approved storyboard panel nodes</strong> in a column on the canvas, one per shot, labelled by Shot ID.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add one Video Node per panel.</strong> Assign model based on shot type: wide/landscape → <code>Veo 3.1</code>, action/physics → <code>Kling 2.6 Pro</code>, character close-up → <code>Runway Gen-4 Turbo</code>, smooth/crowd → <code>Seedance</code>.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Connect</strong> each panel node to its corresponding Video Node as the starting frame.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Set each Video Node's prompt</strong> from the action description column in the shot list. Duration 5–10s, aspect ratio 16:9.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Label</strong> each Video Node "Clip — [Shot ID]." Arrange in matching column order.</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Use FAUNA to run all nodes</strong> in batch — up to 50 at a time. Review and replace any clip that needs regeneration.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a full batch video generation pipeline for all shots.
+
+I have labelled all my approved storyboard panel nodes on the canvas with Shot IDs (S01-SH01, S01-SH02, etc.).
+
+For each panel node, add one Video Node connected to it as the starting frame. Choose the model based on the shot label:
+- If the label contains "WIDE" or "ESTABLISHING" → use Veo 3.1
+- If the label contains "ACTION" or "PHYSICS" → use Kling 2.6 Pro
+- If the label contains "CLOSE" or "FACE" → use Runway Gen-4 Turbo
+- If the label contains "CROWD" or "MEDIUM" → use Seedance
+- If no keyword matches → use Kling 2.6 Pro as default
+
+All Video Nodes: duration 5 seconds, aspect ratio 16:9.
+
+Label each Video Node "Clip — [matching Shot ID]".
+
+Set the prompt on each node to: "Animate this scene. [Shot-specific action description — I will edit each node individually after.]"
+
+Arrange all Video Nodes in a column to the right of the panel column. Group the full set into "Batch Video Pipeline — Full Film".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Models <span>auto-assigned by shot type</span></span>
+        <span class="setting-pill">Duration <span>5–10s per clip</span></span>
+        <span class="setting-pill">FAUNA batch <span>up to 50 nodes</span></span>
+        <span class="setting-pill">One node per shot</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 10 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline" id="p10">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 10</span>
+      <div class="pipeline-title">
+        <h2>Video Clip → 4K Upscale</h2>
+        <div class="io">
+          <span class="in">INPUT: generated video clip (low-res)</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: 4K upscaled clip, delivery-ready</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎬 Video Clip</span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🔍 Image Node<br><small>Topaz Upscaler</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node image">🔍 Image Node<br><small>Magnific Precision V2</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">📦 4K output</span>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image/Video node</strong> with the generated clip or key frame. Label "[Shot ID] — Raw Clip."</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add Image Node 1,</strong> model <code>Topaz Upscaler</code>. Connect source. Set output to 4K. This pass boosts resolution faithfully.</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Add Image Node 2,</strong> model <code>Magnific Precision Upscaler V2</code>. Connect output of Node 1. This pass recovers edge detail and texture.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Label</strong> Node 1 "Topaz Pass" and Node 2 "Magnific Detail." Group into "Upscale — [Shot ID]."</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Export</strong> the final output from Node 2. Import into the editing timeline to replace the raw clip. For full video clips (not frames), use Topaz Video AI externally.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a two-stage upscaling pipeline.
+
+I will select the video clip or image node I want to upscale.
+
+Step 1 — Add an Image Node, model Topaz Upscaler, connected to the selected node. Set output resolution to 4K. Label it "Step 1 — Topaz 4K".
+
+Step 2 — Add a second Image Node, model Magnific Precision Upscaler V2, connected to the output of Step 1. Label it "Step 2 — Magnific Detail".
+
+Set prompt on Step 2: "Upscale this image with maximum edge detail and texture recovery. Preserve all original content faithfully — do not add hallucinated detail or alter the composition."
+
+Group both into "Upscale Pipeline — [SHOT ID]".
+
+After I confirm, run Step 1 first, then Step 2.</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Node 1 <span>Topaz Upscaler → 4K</span></span>
+        <span class="setting-pill">Node 2 <span>Magnific Precision V2</span></span>
+        <span class="setting-pill">Video clips <span>use Topaz Video AI externally</span></span>
+        <span class="setting-pill">Apply to all final clips</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- SECTION B: MULTI-SHOT VIDEO PIPELINE        -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="section-divider" id="multishot">
+    <div class="sec-label">Section B · Multi-Shot Video Pipeline</div>
+    <h2>Multi-Shot Scene Pipeline</h2>
+    <p>Scene-by-scene temporal prompting for Seedance 2.0, adapted from the Higgsfield AI method. Build complete animated scenes with precise second-by-second control over movement, camera, and expression — then chain scenes together using the video extension technique. Each scene becomes a self-contained animated clip that connects into a continuous film.</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 11                                 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline multishot" id="p11">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 11</span>
+      <div class="pipeline-title">
+        <h2>Keyframe → 15s Animated Scene (Temporal Prompt)</h2>
+        <div class="io">
+          <span class="in">INPUT: storyboard keyframe + character reference + temporal action breakdown</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: complete 15s animated scene clip with full performance</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎞 Storyboard Panel<br><small>starting frame</small></span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">👤 Character Sheet<br><small>face reference</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node video">🎬 Video Node<br><small>Seedance</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🎬 15s animated scene</span>
+      </div>
+
+      <div class="scene-example-label" style="margin-top:0; margin-bottom: 10px;">Temporal Prompt Formula</div>
+      <div class="temporal-formula"><<<image_1>>> is the starting frame — <span class="tf-placeholder">[brief description of scene setting and character position]</span>.
+<<<image_2>>> is the character reference — <span class="tf-placeholder">[character name, costume, key visual features]</span>. Maintain exact face, proportions, and costume across all frames.
+
+Opening frame (0–<span class="tf-placeholder">X</span>s):  <span class="tf-placeholder">[Environment reveal — what we see, camera position, character state]</span>
+<span class="tf-placeholder">[Beat name]</span> (<span class="tf-placeholder">X</span>–<span class="tf-placeholder">Y</span>s):   <span class="tf-placeholder">[Action sequence — physical movement, events, expressions, camera]</span>
+<span class="tf-placeholder">[Key moment]</span> (<span class="tf-placeholder">Y</span>–<span class="tf-placeholder">Z</span>s):  <span class="tf-placeholder">[Peak dramatic beat — tension, emotion, or climax]</span>
+Resolution (<span class="tf-placeholder">Z</span>–15s):   <span class="tf-placeholder">[Final beat — action ends, camera holds, clean cut point]</span>
+
+Style: <span class="tf-placeholder">[visual aesthetic]</span>, <span class="tf-placeholder">[colour palette]</span>, <span class="tf-placeholder">[rendering approach]</span>, 2.35:1 widescreen, 24fps.</div>
+
+      <div style="margin-top: 16px; margin-bottom: 20px;">
+        <div class="scene-example-label">Gulliver's Travels · Scene 1 Example — Gulliver Wakes Bound</div>
+        <div class="fauna-prompt scene-example"><<<image_1>>> is the starting frame — Gulliver, a giant man in torn 18th-century sailor's clothes, lying motionless on a pale sand beach at dawn. Thousands of tiny ropes stretch across his enormous body, staking him to the ground.
+<<<image_2>>> is the character reference — maintain Gulliver's exact face, disheveled dark hair, and weathered sailor coat throughout.
+
+Opening frame (0–3s): Dawn light on a wide, empty beach. Gulliver's body fills most of the frame, staked flat by thousands of tiny ropes stretched taut across his chest, arms, and legs. He is motionless. The sea glitters behind him. Camera pulls back slowly from close on his face to reveal the impossible scale.
+
+Waking (3–8s): Gulliver stirs — a massive hand twitches against the sand, ropes straining and snapping taut. His eyes open, blinking against the light. He tries to raise his head — the ropes pull hard across his forehead. He tries to lift an arm — dozens of tiny ropes strain, holding. Confusion crosses his face. Camera tracks slowly along the full length of his bound body, rope after rope revealed.
+
+Discovery (8–12s): Gulliver slowly turns his head. He sees them — hundreds of tiny Lilliputians, no taller than his thumb, watching from the sand's edge. A long held beat. His eyes widen. They flinch. He does not move. Extreme close-up on his giant eye, reflecting a sea of miniature figures.
+
+Resolution (12–15s): Gulliver slowly opens his right hand flat against the sand. One Lilliputian — barely visible — approaches. Extreme close-up on tiny footsteps crossing his open palm. Camera holds on this single moment of contact. Hold to cut.
+
+Style: painterly maritime realism, warm amber dawn light with deep ocean blue shadows, period-accurate 18th-century textures, soft cinematic depth of field, subtle grain, 2.35:1 widescreen, 24fps.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Image (A):</strong> the approved storyboard panel for this scene. Label it "<code>[Scene ID] — Starting Keyframe</code>".</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add Source Image (B):</strong> the character reference sheet from Pipeline 01. Label it "<code>[Character] — Face Reference</code>".</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Add Video Node,</strong> model <code>Seedance</code>. Connect (A) as the starting frame input. Connect (B) as the character reference input.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Write the temporal prompt</strong> using the formula above. Break the scene into 3–4 named time beats. Reference (A) as <code><<<image_1>>></code> and (B) as <code><<<image_2>>></code>. Close with a Style line.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Set duration to 15s.</strong> Aspect ratio 16:9. Swap to <code>Kling 2.6 Pro</code> for physics/action scenes, <code>Veo 3.1</code> for landscape and atmospheric shots.</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Duplicate the Video Node</strong> twice with different seeds — 3 variations total. Label them "Var 1," "Var 2," "Var 3." Select the best result and label it "<code>[Scene ID] — Final</code>".</span></li>
+            <li><span class="sn">07</span><span class="st"><strong>Group all 5 nodes</strong> (2 sources + 3 video variations) into a container labelled "<code>Scene [ID] — Animation Pipeline</code>".</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a temporal scene animation pipeline.
+
+I will select 2 source image nodes before running:
+(A) the approved storyboard keyframe panel for this scene,
+(B) the character reference sheet.
+
+Add 1 Video Node, model Seedance, duration 15s, aspect ratio 16:9.
+Connect selected node (A) as the starting frame input.
+Connect selected node (B) as the character reference input.
+
+Set this template prompt on the Video Node:
+
+"<<<image_1>>> is the starting frame — [SCENE SETTING DESCRIPTION].
+<<<image_2>>> is the character reference — [CHARACTER NAME AND KEY FEATURES].
+Maintain exact face, proportions, and costume across all frames.
+
+Opening frame (0–[X]s): [ENVIRONMENT AND CHARACTER STATE]
+[BEAT NAME] ([X]–[Y]s): [ACTION SEQUENCE]
+[KEY MOMENT] ([Y]–[Z]s): [DRAMATIC PEAK]
+Resolution ([Z]–15s): [FINAL BEAT AND CUT POINT]
+
+Style: [VISUAL AESTHETIC], [COLOUR PALETTE], 2.35:1 widescreen, 24fps."
+
+Label the Video Node "[SCENE ID] — Animated Scene Var 1".
+Duplicate it twice as "Var 2" and "Var 3" with different seeds.
+Group the 2 source nodes and 3 video nodes into "Scene Animation — [SCENE ID]".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Model (default) <span>Seedance</span></span>
+        <span class="setting-pill">Action/physics <span>Kling 2.6 Pro</span></span>
+        <span class="setting-pill">Landscape/atmo <span>Veo 3.1</span></span>
+        <span class="setting-pill">Duration <span>15s</span></span>
+        <span class="setting-pill">Variations <span>3 per scene</span></span>
+        <span class="setting-pill">Prompt structure <span>4 temporal beats + Style line</span></span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 12                                 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline multishot" id="p12">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 12</span>
+      <div class="pipeline-title">
+        <h2>Scene Continuation (Extend from Previous Clip)</h2>
+        <div class="io">
+          <span class="in">INPUT: previous scene clip + new scene style reference + continuation action</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: continuation clip that connects directly from the previous clip's final frame</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node source">🎬 Previous Clip<br><small>video reference</small></span>
+        <span class="nf-arrow">+</span>
+        <span class="nf-node source">🌍 New Keyframe<br><small>new scene style ref</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node video">🎬 Video Node<br><small>Seedance / Kling 2.6 Pro</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">🎬 Continuation clip</span>
+      </div>
+
+      <div class="scene-example-label" style="margin-top:0; margin-bottom: 10px;">Continuation Prompt Formula</div>
+      <div class="temporal-formula">Extend <<<video_1>>>. Continue exactly from the final frame of the previous clip.
+<<<image_1>>> is the visual style reference for this new scene — maintain consistent colour palette,
+period textures, and cinematic lighting throughout.
+
+Opening (0–3s):   <span class="tf-placeholder">[Immediate continuation — what the character does or encounters upon arrival]</span>
+Action (3–10s):   <span class="tf-placeholder">[Main events — movement, confrontation, discovery, or negotiation]</span>
+Resolution (10–15s): <span class="tf-placeholder">[How this scene ends — new situation established, cut point]</span>
+
+Style: <span class="tf-placeholder">[consistent with established aesthetic]</span>, 2.35:1 widescreen, 24fps.</div>
+
+      <div style="margin-top: 16px; margin-bottom: 20px;">
+        <div class="scene-example-label">Gulliver's Travels · Scene 1 → Scene 2 Continuation Example</div>
+        <div class="fauna-prompt scene-example">Extend <<<video_1>>>. Continue exactly from the final frame — a tiny Lilliputian standing on Gulliver's open palm on the beach.
+<<<image_1>>> is the visual style reference — maintain the warm amber dawn palette, painterly maritime textures, and deep ocean blue shadows throughout.
+
+Opening (0–3s): The Lilliputian on Gulliver's palm freezes. From the treeline, Lilliputian soldiers emerge in formation — miniature armour, tiny spears raised. They advance slowly toward Gulliver's body. He watches without moving. Wide overhead shot: the enormous man, the approaching army, the scale unbridgeable.
+
+Action (3–10s): A senior official arrives — better dressed than the soldiers, carrying a tiny scroll. He climbs a small rock beside Gulliver's ear and begins to speak in rapid, formal, tiny sounds. Gulliver tilts his head to hear better. The official gestures firmly toward the horizon — commands, not requests. Gulliver listens with complete stillness.
+
+Resolution (10–15s): Gulliver considers — a long held beat. Then a single slow nod — enormous, sending a low shockwave across the sand. The official nods back briskly. Ropes are tied to low wooden carts. The Lilliputian army takes their positions. Wide aerial shot: the slow procession begins, Gulliver drawn across the beach by a tiny nation toward a city on the horizon. Hold to cut.
+
+Style: painterly maritime realism, warm amber and dusty gold morning tones, period-accurate 18th-century detail, soft depth of field, 2.35:1 widescreen, 24fps.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Source Video node (A):</strong> the completed and selected clip from the previous scene. Label it "<code>[Previous Scene ID] — End Clip</code>".</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add Source Image node (B):</strong> a style reference or keyframe for the new scene environment. Can be the location sheet from Pipeline 03. Label it "<code>[New Scene ID] — Style Reference</code>".</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Add Video Node,</strong> model <code>Seedance</code>. Connect (A) as the video reference. Connect (B) as the image/style reference.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Write the continuation prompt</strong> opening with <code>Extend <<<video_1>>></code>. Add 3 temporal beats for the new scene. Close with a Style line matching the established palette.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Check the output:</strong> the first frame of the new clip should connect naturally from the last frame of the previous clip. If the connection is jarring, adjust the "Opening" beat description to bridge more smoothly.</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Lay all scene clips in sequence</strong> on the canvas — left to right — to visualize the full film flow before exporting to the editing timeline.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a scene continuation pipeline.
+
+I will select 2 nodes before running:
+(A) the completed previous scene video clip,
+(B) a style reference image for the new scene.
+
+Add 1 Video Node, model Seedance, duration 15s, aspect ratio 16:9.
+Connect (A) as the video reference input.
+Connect (B) as the image/style reference input.
+
+Set this template prompt:
+
+"Extend <<<video_1>>>. Continue exactly from the final frame of the previous clip.
+<<<image_1>>> is the visual style reference for this new scene — maintain consistent
+colour palette, period textures, and cinematic lighting throughout.
+
+Opening (0–3s): [IMMEDIATE CONTINUATION BEAT]
+Action (3–10s): [MAIN EVENTS IN NEW SCENE]
+Resolution (10–15s): [HOW THIS SCENE ENDS / CUT POINT]
+
+Style: [CONSISTENT AESTHETIC], 2.35:1 widescreen, 24fps."
+
+Label the Video Node "[NEW SCENE ID] — Continuation Var 1".
+Add 1 duplicate with a different seed labelled "Continuation Var 2".
+Group both into "Scene Continuation — [SCENE PAIR ID]".</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Technique <span>Extend <<<video_1>>></span></span>
+        <span class="setting-pill">Model <span>Seedance</span></span>
+        <span class="setting-pill">Alt model <span>Kling 2.6 Pro (action)</span></span>
+        <span class="setting-pill">Duration <span>15s</span></span>
+        <span class="setting-pill">Chain all scenes L→R on canvas</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- SECTION C: CLAUDE SKILL                     -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="section-divider" id="claudeskill">
+    <div class="sec-label">Section C · Claude Skill</div>
+    <h2>Claude Skill — Cinematic Prompt Generator</h2>
+    <p>A conversational Claude skill that takes plain-English scene ideas and generates complete, camera-ready Seedance 2.0 temporal prompts. Claude asks the human for five creative inputs before generating — only inventing a choice as a last resort and always asking for confirmation first. Implemented as a Text Node pipeline in FLORA. Plain English in, cinematic Seedance prompt out.</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PIPELINE 13                                 -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="pipeline skill" id="p13">
+    <div class="pipeline-header">
+      <span class="pipeline-num">PIPELINE 13</span>
+      <div class="pipeline-title">
+        <h2>Claude Skill — Scene → Seedance 2.0 Temporal Prompt</h2>
+        <div class="io">
+          <span class="in">INPUT: plain-English scene idea (or answers to five creative questions)</span>
+          <span class="arr"> → </span>
+          <span class="out">OUTPUT: complete Seedance 2.0 temporal prompt, ready to paste into Video Node</span>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-body">
+
+      <div class="node-flow">
+        <span class="nf-node text">📝 Text Node<br><small>scene input</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node text">💬 Text Node<br><small>Claude Skill · LLM</small></span>
+        <span class="nf-arrow">→</span>
+        <span class="nf-node output">📋 Temporal prompt<br><small>paste into Video Node</small></span>
+      </div>
+
+      <!-- Creative inputs grid -->
+      <div class="skill-inputs">
+        <div class="skill-inputs-title">Five Creative Inputs — Claude Asks for Each in Order</div>
+        <div class="skill-input-grid">
+          <div class="skill-input-card">
+            <div class="sic-num">01</div>
+            <div class="sic-label">Characters</div>
+            <div class="sic-hint">Who appears? Describe appearance, costume, role, key physical features.</div>
+          </div>
+          <div class="skill-input-card">
+            <div class="sic-num">02</div>
+            <div class="sic-label">Location</div>
+            <div class="sic-hint">Where and when? Describe the environment, time of day, scale, atmosphere.</div>
+          </div>
+          <div class="skill-input-card">
+            <div class="sic-num">03</div>
+            <div class="sic-label">Props</div>
+            <div class="sic-hint">What key objects appear? Tools, weapons, vehicles, set pieces, recurring items.</div>
+          </div>
+          <div class="skill-input-card">
+            <div class="sic-num">04</div>
+            <div class="sic-label">Style</div>
+            <div class="sic-hint">Visual aesthetic — painterly, photorealistic, illustrated, period engraving, cinematic.</div>
+          </div>
+          <div class="skill-input-card">
+            <div class="sic-num">05</div>
+            <div class="sic-label">Production Design</div>
+            <div class="sic-hint">Lighting mood, colour palette, period feel, emotional tone, camera approach.</div>
+          </div>
+        </div>
+        <p style="font-size: 0.82em; color: #666; font-style: italic;">Claude asks for each element one at a time. If you skip an input, Claude asks once more. If you still skip it, Claude proposes a choice and asks for confirmation before using it. Nothing is invented without approval.</p>
+      </div>
+
+      <!-- Skill system prompt -->
+      <div style="margin-bottom: 20px;">
+        <div class="skill-system-label">Skill System Prompt — paste into the LLM Text Node's system/instruction field</div>
+        <div class="fauna-prompt">You are a cinematic prompt engineer for Seedance 2.0, specialized in writing temporal video prompts for a Gulliver's Travels AI film production in FLORA.
+
+Your role: turn plain-English scene descriptions into precise, camera-ready Seedance 2.0 temporal prompts.
+
+BEFORE writing any prompt, gather these five creative inputs from the human. Ask for them one at a time in this order:
+
+1. CHARACTERS — Who appears in the scene? Describe their appearance, costume, proportions, and emotional state.
+2. LOCATION — Where and when does the scene take place? Describe the environment, time of day, scale, and atmosphere.
+3. PROPS — What key objects appear in the scene? (ropes, ships, cannons, crowns, documents, animals, etc.)
+4. STYLE — What visual aesthetic should the scene have? (painterly, photorealistic, period illustration, classical maritime painting, engraving, cinematic, etc.)
+5. PRODUCTION DESIGN — What are the lighting conditions, colour palette, period feel, emotional tone, and camera approach?
+
+Rules — follow without exception:
+- Ask for each input before proceeding. Do not ask for multiple at once.
+- If the human skips an input, ask once more clearly.
+- If they skip it again, propose a specific creative choice and ask: "I'll use [X] — shall I proceed, or would you like to change it?"
+- Never generate the prompt without all five inputs confirmed.
+- After all five are confirmed, write the prompt immediately — do not summarise what you received first.
+
+Write the output using this exact structure:
+
+<<<image_1>>> is the starting frame — [location description: environment, time of day, atmosphere].
+<<<image_2>>> is the character reference — [character name, costume, key features]. Maintain exact face, proportions, and costume throughout.
+
+Opening frame (0–[X]s): [First visual beat — camera position, environment reveal, character state]
+[Beat name] ([X]–[Y]s): [Action sequence — specific physical events, movement, expressions, camera]
+[Key moment] ([Y]–[Z]s): [Dramatic peak — tension, emotion, or climax]
+Resolution ([Z]–15s): [Final action, camera hold, clean cut point]
+
+Style: [from user's style + production design inputs, written as a single flowing description], 2.35:1 widescreen, 24fps.
+
+After delivering the prompt, ask: "Shall I adjust anything — pacing, camera direction, dramatic beats, or style?"</div>
+      </div>
+
+      <!-- Example conversation -->
+      <div style="margin-bottom: 20px;">
+        <div class="skill-convo-label">Example Conversation — Scene 3: Gulliver Captures the Enemy Fleet</div>
+        <div class="convo-box"><span class="convo-human">HUMAN:</span>  I want to make the scene where Gulliver captures the enemy fleet.
+
+<span class="convo-claude">CLAUDE:</span>  Great — Scene 3. Let me gather the five creative inputs.
+         <span style="color:#888;">1. CHARACTERS:</span> Gulliver is in the scene. How would you like him to appear —
+         his costume, emotional state, how he looks wading into the sea?
+
+<span class="convo-human">HUMAN:</span>  He's wading chest-deep in the ocean in his torn sailor coat. Determined.
+         He's enormous next to the ships.
+
+<span class="convo-claude">CLAUDE:</span>  <span style="color:#888;">2. LOCATION:</span> Where exactly does this take place? What does the sea look like —
+         time of day, weather, colour of the water, what's on the horizon?
+
+<span class="convo-human">HUMAN:</span>  Grey morning sea. Fog in the distance. The enemy fleet is anchored far out.
+
+<span class="convo-claude">CLAUDE:</span>  <span style="color:#888;">3. PROPS:</span> What key objects does Gulliver interact with in this scene?
+
+<span class="convo-human">HUMAN:</span>  He ties all the ships together with a single rope and drags them back.
+
+<span class="convo-claude">CLAUDE:</span>  <span style="color:#888;">4. STYLE:</span> What visual aesthetic? Painterly, photorealistic, period illustration?
+
+<span class="convo-human">HUMAN:</span>  Painterly. Like a classical maritime painting but cinematic.
+
+<span class="convo-claude">CLAUDE:</span>  <span style="color:#888;">5. PRODUCTION DESIGN:</span> Lighting mood, colour palette, emotional tone?
+
+<span class="convo-human">HUMAN:</span>  Cold grey morning light. Fog. Epic but slightly melancholy.
+
+<span class="convo-claude">CLAUDE:</span>  All five confirmed. Here is your Seedance 2.0 prompt:
+
+———
+
+<<<image_1>>> is the starting frame — a grey morning sea shrouded in fog, a vast
+enemy fleet of tiny ships anchored in the middle distance. The water is cold, still,
+and steel-grey. Fog obscures the horizon.
+<<<image_2>>> is the character reference — Gulliver, enormous, wading chest-deep in
+the ocean in a torn dark sailor coat, face set with quiet determination. Maintain
+exact face, proportions, and costume throughout.
+
+Opening frame (0–3s): Wide shot from behind Gulliver's back as he wades into the
+cold sea, water rising to his chest. The enemy fleet fills the horizon — rows of
+tiny masts, sails furled. His scale against the ships is immediately, strikingly
+clear. Fog hangs low over the water.
+
+Action (3–9s): Gulliver reaches the fleet — the ships are level with his chest. He
+moves between them with careful, enormous hands, threading a single thick rope from
+hull to hull, tying the fleet together. The ships rock violently in the wake his
+movement creates. Tiny sailors run on the decks, barely visible. Camera tracks
+alongside him at water level as he works through the fleet.
+
+Key moment (9–13s): Gulliver grips the gathered rope in both fists. He braces — his
+weight shifts, the water churns around his legs. He pulls. The entire fleet moves —
+one long, slow, inexorable drag through the grey sea. His expression: effort and
+resolve, no triumph. A vast effort made quietly.
+
+Resolution (13–15s): Wide overhead shot — Gulliver wading back toward the Lilliputian
+shore, the entire enemy fleet trailing behind him like a line of toys. The fog begins
+to close in around the ships. He does not look back. Hold.
+
+Style: painterly maritime realism, cold grey morning light, muted steel-blue and
+gunmetal ocean palette, classical maritime painting texture, cinematic depth of field,
+subtle film grain, 2.35:1 widescreen, 24fps.
+
+———
+
+         Shall I adjust anything — pacing, camera direction, dramatic beats, or style?</div>
+      </div>
+
+      <div class="two-col">
+        <div class="build-steps">
+          <h3>Manual Build (FLORA)</h3>
+          <ul class="step-list">
+            <li><span class="sn">01</span><span class="st"><strong>Add Text Node (A).</strong> Label it "Scene Input." Leave it empty — participants type their scene description or answers to the five questions here during the session.</span></li>
+            <li><span class="sn">02</span><span class="st"><strong>Add Text Node (B),</strong> using the most capable Claude model available. Connect (A) as the input context. Label it "Seedance Prompt Output."</span></li>
+            <li><span class="sn">03</span><span class="st"><strong>Paste the Skill System Prompt</strong> (above) into the <em>system</em> or <em>instruction</em> field of Node (B) — not the user prompt field. The system field sets Claude's role before any user input arrives.</span></li>
+            <li><span class="sn">04</span><span class="st"><strong>Run Node (A)</strong> with a scene description in plain English. Claude will respond by asking for the five creative inputs in sequence.</span></li>
+            <li><span class="sn">05</span><span class="st"><strong>Answer each question.</strong> After all five inputs are confirmed, Node (B) outputs the complete Seedance 2.0 temporal prompt.</span></li>
+            <li><span class="sn">06</span><span class="st"><strong>Copy the generated prompt</strong> and paste it into the Video Node for this scene (Pipeline 11 or 12). Connect your storyboard keyframe and character reference sheet as images.</span></li>
+          </ul>
+        </div>
+        <div class="fauna-block">
+          <h3>FAUNA Prompt</h3>
+          <div class="fauna-prompt">Build a Claude Skill pipeline — Cinematic Scene Prompt Generator.
+
+Add a Text Node labelled "Scene Input" — participants will type their
+scene description or answers to questions here.
+
+Add a second Text Node labelled "Seedance Prompt Output" connected to
+the first. Use the most capable Claude model available.
+
+Set this as the SYSTEM PROMPT on the second node (paste exactly):
+
+"You are a cinematic prompt engineer for Seedance 2.0, specialized in
+Gulliver's Travels film production. Before writing any prompt, gather
+five creative inputs one at a time: (1) Characters, (2) Location,
+(3) Props, (4) Style, (5) Production Design. Ask for each one before
+proceeding. If the human skips an input, ask once more, then propose a
+choice and confirm before using it. Never generate without all five
+confirmed. Then write a Seedance 2.0 temporal prompt with <<<image_1>>>
+as starting frame, <<<image_2>>> as character reference, four timed
+beats with timestamps, and a Style line. After generating, ask if
+adjustments are needed."
+
+Connect the two nodes in sequence.
+Group both into "Claude Skill — Scene Prompt Generator".
+
+Test by running: "Scene 1 — Gulliver wakes up bound on the beach."</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span class="setting-pill">Node 1 <span>Text Input</span></span>
+        <span class="setting-pill">Node 2 <span>Claude LLM + system prompt</span></span>
+        <span class="setting-pill">Inputs <span>5 creative elements · one by one</span></span>
+        <span class="setting-pill">Output <span>paste into Video Node prompt</span></span>
+        <span class="setting-pill">Human-led <span>no auto-invention</span></span>
+        <span class="setting-pill">Pre-bake one per scene</span>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<footer>
+  FLORA Pre-Baked Pipelines · Gulliver's Travels Production · 2026
+</footer>
+
+</body>
+</html>

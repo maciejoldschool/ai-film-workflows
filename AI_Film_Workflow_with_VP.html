@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Film Workflow — With LED Virtual Production · Gulliver's Travels</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --card: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #e8c87a;
+      --accent2: #7ab8e8;
+      --green: #6dbf6d;
+      --red: #c87a7a;
+      --text: #e8e8e8;
+      --muted: #888;
+      --prompt-bg: #111a11;
+      --prompt-border: #3a5a3a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', serif;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    header {
+      background: linear-gradient(135deg, #111 0%, #1a1400 100%);
+      border-bottom: 1px solid var(--accent);
+      padding: 60px 40px 50px;
+      text-align: center;
+    }
+    header .label {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 2.8em;
+      font-weight: normal;
+      color: #fff;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    header .source {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      color: #bba;
+      font-size: 1em;
+      margin-bottom: 8px;
+    }
+    header p { color: var(--muted); font-size: 0.88em; }
+
+    .container { max-width: 920px; margin: 0 auto; padding: 60px 30px; }
+
+    /* Scene cards */
+    .scenes-section { margin-bottom: 60px; }
+    .scenes-section h2 {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .scenes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .scene-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 22px 20px;
+    }
+    .scene-card .scene-num {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .scene-card h3 { font-size: 0.95em; font-weight: bold; color: #fff; margin-bottom: 10px; line-height: 1.4; }
+    .scene-card p { font-size: 0.82em; color: #aaa; line-height: 1.65; margin-bottom: 10px; }
+    .scene-card .relation {
+      font-size: 0.78em; color: var(--accent2); font-style: italic;
+      border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px;
+    }
+
+    /* Step cards */
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 48px;
+      overflow: hidden;
+    }
+    .step.highlight { border-color: #3a3000; }
+    .step.virtual-prod { border-color: #1a2a3a; }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 28px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .step.highlight .step-header { background: #161200; }
+    .step.virtual-prod .step-header { background: #0e1520; }
+
+    .step-number {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      background: rgba(232,200,122,0.08);
+      border: 1px solid rgba(232,200,122,0.25);
+      padding: 6px 12px;
+      border-radius: 3px;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    .step.highlight .step-number {
+      color: #ffda66;
+      background: rgba(255,218,102,0.1);
+      border-color: rgba(255,218,102,0.3);
+    }
+    .step.virtual-prod .step-number {
+      color: var(--accent2);
+      background: rgba(122,184,232,0.08);
+      border-color: rgba(122,184,232,0.25);
+    }
+
+    .step-title-block h2 { font-size: 1.5em; font-weight: normal; color: #fff; margin-bottom: 4px; }
+    .step-title-block .subtitle { font-size: 0.85em; color: var(--muted); font-family: 'Courier New', monospace; }
+
+    .step-body { padding: 28px 32px; }
+    .step-body p { color: #ccc; margin-bottom: 16px; }
+    .step-body p:last-child { margin-bottom: 0; }
+
+    .subsection { margin-top: 28px; }
+    .subsection h3 {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    ul.checklist { list-style: none; padding: 0; }
+    ul.checklist li { color: #ccc; padding: 5px 0 5px 22px; position: relative; }
+    ul.checklist li::before { content: '→'; color: var(--accent); position: absolute; left: 0; font-family: monospace; }
+
+    /* Prompt blocks */
+    .prompt-section { margin-top: 28px; }
+    .prompt-label {
+      display: inline-block;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(109,191,109,0.08);
+      border: 1px solid rgba(109,191,109,0.25);
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+    .prompt-title { font-size: 0.9em; color: #bbb; margin-bottom: 12px; font-style: italic; }
+    .prompt-box {
+      background: var(--prompt-bg);
+      border: 1px solid var(--prompt-border);
+      border-radius: 4px;
+      padding: 20px 22px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82em;
+      color: #b8e0b8;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 28px;
+    }
+    .prompt-short-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .prompt-short {
+      background: #0f180f;
+      border: 1px solid #2a3e2a;
+      border-radius: 4px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78em;
+      color: #96cc96;
+      line-height: 1.6;
+    }
+    .prompt-short strong {
+      display: block; color: var(--green); margin-bottom: 6px;
+      font-size: 0.9em; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .formula-box {
+      background: #0a0f1a;
+      border: 1px solid #1e3a5a;
+      border-radius: 4px;
+      padding: 16px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82em;
+      color: var(--accent2);
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    /* Capture grid for real-world assets */
+    .capture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .capture-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px 20px;
+    }
+    .capture-card h4 {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .capture-card ul { list-style: none; padding: 0; }
+    .capture-card ul li { font-size: 0.88em; color: #bbb; padding: 3px 0 3px 18px; position: relative; }
+    .capture-card ul li::before { content: '·'; color: var(--muted); position: absolute; left: 0; }
+
+    /* Shot table */
+    .shot-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.88em; }
+    .shot-table th {
+      background: #111;
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot-table td { padding: 10px 14px; color: #bbb; border-bottom: 1px solid #1a1a1a; vertical-align: top; }
+    .shot-table tr:last-child td { border-bottom: none; }
+
+    /* Shot type tags for LED exchange */
+    .shot-type-tag {
+      display: inline-block;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin: 2px;
+    }
+    .tag-ai { background: rgba(122,184,232,0.1); border: 1px solid rgba(122,184,232,0.3); color: var(--accent2); }
+    .tag-led { background: rgba(109,191,109,0.1); border: 1px solid rgba(109,191,109,0.3); color: var(--green); }
+
+    /* Nodes row */
+    .nodes-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .nodes-row .label-sm {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .node-badge {
+      background: #1a1a2a;
+      border: 1px solid #2a2a4a;
+      color: var(--accent2);
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 3px;
+    }
+    .node-badge.model { background: #0f1a1f; border-color: #1a3040; color: #88ccee; font-size: 10px; }
+    .node-badge.external { background: #1a1a14; border-color: #3a3820; color: #bba866; font-size: 10px; }
+    .node-badge.physical { background: #1a1200; border-color: #3a2e00; color: var(--accent); font-size: 10px; }
+    .node-badge.vp { background: #0e1520; border-color: #1a3a5a; color: var(--accent2); font-size: 10px; }
+    .nodes-sep { width: 100%; height: 0; }
+
+    /* Notes */
+    .note {
+      background: #1a1400; border: 1px solid #3a2e00; border-left: 3px solid var(--accent);
+      padding: 14px 18px; border-radius: 3px; margin-top: 16px;
+      font-size: 0.88em; color: #c8b864; font-style: italic;
+    }
+    .flora-note {
+      background: #0f1a0f; border: 1px solid #1e3a1e; border-left: 3px solid var(--green);
+      padding: 14px 18px; border-radius: 3px; margin-top: 16px; font-size: 0.85em; color: #8dc88d;
+    }
+    .flora-note strong {
+      display: block; color: var(--green); font-family: 'Courier New', monospace;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .vp-note {
+      background: #0e1520; border: 1px solid #1e3a5a; border-left: 3px solid var(--accent2);
+      padding: 14px 18px; border-radius: 3px; margin-top: 16px; font-size: 0.85em; color: #7ab8e8;
+    }
+    .vp-note strong {
+      display: block; color: var(--accent2); font-family: 'Courier New', monospace;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+    }
+
+    footer {
+      text-align: center; padding: 40px; color: var(--muted);
+      font-size: 0.8em; font-family: 'Courier New', monospace;
+      border-top: 1px solid var(--border); letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="label">AI Film Production</div>
+  <h1>AI Film Workflow</h1>
+  <div class="source">Based on <em>Gulliver's Travels</em> — Jonathan Swift, 1726</div>
+  <p>Full 12-step workflow — script adaptation through LED virtual production stage — using FLORA as the primary production environment</p>
+</header>
+
+<div class="container">
+
+  <!-- SOURCE MATERIAL -->
+  <div class="scenes-section">
+    <h2>Source Material — Select a Scene</h2>
+    <div class="scenes-grid">
+      <div class="scene-card">
+        <div class="scene-num">Scene 01</div>
+        <h3>Gulliver Wakes Bound by the Lilliputians</h3>
+        <p>Gulliver awakens on the beach to find himself tied down by hundreds of tiny ropes, surrounded by miniature people. The Lilliputians cautiously approach, speak in their language, and eventually climb onto his body. Gulliver responds with gestures and controlled movements, showing restraint.</p>
+        <div class="relation">Mutual fear turns into curiosity and negotiation — the foundation of coexistence.</div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-num">Scene 02</div>
+        <h3>Gulliver Seized as a State Asset</h3>
+        <p>After gaining some trust, Gulliver is transported to the capital and formally presented to the Emperor. Officials communicate through interpreters and gestures, setting rules for his behavior. Gulliver agrees.</p>
+        <div class="relation">Structured political dialogue — Gulliver becomes both a tool and a subject within Lilliputian society.</div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-num">Scene 03</div>
+        <h3>Gulliver Captures the Enemy Fleet</h3>
+        <p>The Lilliputians ask Gulliver to defeat their rival nation, Blefuscu. Gulliver wades into the sea and pulls away the enemy fleet. When asked to completely enslave Blefuscu, Gulliver refuses.</p>
+        <div class="relation">A moral and ideological dialogue — cooperation with ethical limits. Tension between power and conscience.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 01 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 01</span>
+      <div class="step-title-block">
+        <h2>Script & Scene Adaptation</h2>
+        <div class="subtitle">Source text → scene breakdown → shooting script</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The source material is <em>Gulliver's Travels</em> by Jonathan Swift (1726). Select one of the three scenes above to adapt. The focus is on translating prose into cinematic language: action lines, character behaviour, spatial relationships, and tone.</p>
+      <div class="subsection">
+        <h3>What to Produce</h3>
+        <ul class="checklist">
+          <li><strong>Scene summary</strong> — beginning, middle, and end as it will appear on screen.</li>
+          <li><strong>Character list</strong> — all characters present, with appearance and role description.</li>
+          <li><strong>Location list</strong> — each environment that features in the scene.</li>
+          <li><strong>Shooting script</strong> — formatted scene with action lines, dialogue or title cards, and key visual cues.</li>
+        </ul>
+      </div>
+      <div class="flora-note">
+        <strong>FAUNA Tip</strong>
+        Paste the chosen scene text and prompt: "Break this scene into a shooting script with action lines, character descriptions, and location notes."
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Text Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">External</span><span class="node-badge external">Google Docs</span><span class="node-badge external">Text file</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 02 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 02</span>
+      <div class="step-title-block">
+        <h2>Visual Inspiration</h2>
+        <div class="subtitle">Style references · mood · colour palette</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Establish the visual language of the film — period, texture, lighting mood, and colour palette. For <em>Gulliver's Travels</em>, consider whether the treatment will be realistic, painterly, stylised, or satirical. This decision governs every image generated afterwards.</p>
+      <div class="subsection">
+        <h3>What to Gather</h3>
+        <ul class="checklist">
+          <li>Search for period references — 18th-century illustration, engraving style, maritime painting, or live-action cinematic equivalents.</li>
+          <li>Use the Image Node with fast models to generate quick style explorations — lookdev tests, not final assets.</li>
+          <li>Organise references into folders by category: style, characters, locations, props, costumes.</li>
+          <li>Avoid third-party IP if the film will be distributed or monetised.</li>
+        </ul>
+      </div>
+      <div class="note">For broader mood exploration outside FLORA, Midjourney is useful. Download results and bring them into FLORA as reference inputs.</div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Image Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Flux 2 Turbo</span><span class="node-badge model">Seedream 3.0</span><span class="node-badge model">Luma Photon</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">External</span><span class="node-badge external">Midjourney</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 03 — NEW: REAL-WORLD REFERENCE CAPTURE -->
+  <div class="step highlight">
+    <div class="step-header">
+      <span class="step-number">STEP 03</span>
+      <div class="step-title-block">
+        <h2>Real-World Reference Capture</h2>
+        <div class="subtitle">Actors · Locations · Props · Costumes — photographed from life</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Before generating any AI assets, gather real-world photographic references for each element in the script. These images feed directly into the production design step as source inputs — grounding the AI-generated world in real faces, real places, and real objects. The actors for this production are the course participants.</p>
+
+      <div class="capture-grid">
+        <div class="capture-card">
+          <h4>Actor Photography</h4>
+          <ul>
+            <li>Photograph each participant (actor) against a neutral background</li>
+            <li>Capture front, left profile, right profile, and back views — full body</li>
+            <li>Capture three close-up portrait angles: front, left profile, right profile</li>
+            <li>Use consistent, even lighting — no harsh shadows</li>
+            <li>Photograph in the costume they will wear if it is already decided</li>
+            <li>These photos become the source images for the character sheet generation in Step 4</li>
+          </ul>
+        </div>
+        <div class="capture-card">
+          <h4>Location Scouting</h4>
+          <ul>
+            <li>Identify real locations that match or inspire each scene location</li>
+            <li>Use Google Maps and Google Street View to capture wide, medium, and detail views</li>
+            <li>Photograph real locations on site where possible: multiple angles, time of day, lighting conditions</li>
+            <li>Note architectural details, materials, colour palette, and atmosphere</li>
+            <li>These references feed into the location sheet generation in Step 4</li>
+          </ul>
+        </div>
+        <div class="capture-card">
+          <h4>Prop Photography</h4>
+          <ul>
+            <li>Photograph each real prop (or a stand-in) against a neutral background</li>
+            <li>Capture front, side, back, and three-quarter views</li>
+            <li>Include a close-up detail shot of key materials and surface features</li>
+            <li>If a real prop does not exist, photograph a reference object of similar type</li>
+            <li>These images feed into the prop sheet generation in Step 4</li>
+          </ul>
+        </div>
+        <div class="capture-card">
+          <h4>Costume Photography</h4>
+          <ul>
+            <li>Photograph each costume flat-lay and on a person (or mannequin) if available</li>
+            <li>Capture front, back, and three-quarter views</li>
+            <li>Photograph close-up swatches of key fabrics, textures, and accessories</li>
+            <li>If costumes are not yet made, photograph reference garments of the same period/style</li>
+            <li>These images feed into the costume sheet generation in Step 4</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note">All photographs from this step are imported into FLORA as source image nodes. They are used as reference inputs throughout production design, storyboarding, and the LED stage workflow.</div>
+
+      <div class="nodes-row">
+        <span class="label-sm">Physical</span>
+        <span class="node-badge physical">Camera / Phone</span>
+        <span class="node-badge physical">Neutral backdrop</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">External</span>
+        <span class="node-badge external">Google Maps</span>
+        <span class="node-badge external">Google Street View</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 04 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 04</span>
+      <div class="step-title-block">
+        <h2>Production Design</h2>
+        <div class="subtitle">Characters · Props · Locations · Costumes — reference sheets</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Using the real-world photographs from Step 3 as source inputs, generate a complete AI reference sheet for every element in the script. These sheets are the single source of truth for all visual consistency throughout production. One sheet per character, per prop, per location, per costume.</p>
+
+      <div class="subsection">
+        <h3>Prompting Formula</h3>
+        <div class="formula-box">[Uploaded real-world photo or reference image]
++ [Sheet type and panel layout]
++ [Consistency rules: anatomy, scale, colour, materials]
++ [Lighting specification]
++ [Negative constraints: no text labels, no background clutter, isolated]</div>
+        <div class="note">Always generate a minimum of 4 images per prompt. Never judge a prompt from a single output — iteration is the process.</div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-label">Character Sheet Prompt</div>
+        <p class="prompt-title">Upload the actor photograph from Step 3 as the reference input. One sheet per character.</p>
+        <div class="prompt-box">Create a professional character reference sheet based strictly on the uploaded reference image. Use a clean, neutral plain background and present the sheet as a technical model turnaround while matching the exact visual style of the reference, including the same realism level, rendering approach, texture, color treatment, and overall aesthetic. Arrange the composition into two horizontal rows. Top row: four full-body standing views placed side by side in this order: front view, left profile view facing left, right profile view facing right, back view. Bottom row: three highly detailed close-up portraits aligned beneath the full-body row in this order: front portrait, left profile portrait facing left, right profile portrait facing right. Maintain perfect identity consistency across every panel. Keep the subject in a relaxed A-pose with consistent scale and alignment between views, accurate anatomy, clear silhouette, even spacing, clean panel separation, uniform framing, and consistent head height across the full-body lineup and facial scale across the portraits. Lighting must remain consistent across all panels with the same direction, intensity, and softness, using natural controlled shadows. Output a crisp, print-ready reference sheet with sharp details, no extra props, no text labels, and no background clutter.</div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-label">Prop Sheet Prompt</div>
+        <p class="prompt-title">Upload the prop photograph from Step 3. Replace [PROP NAME] — e.g. "Lilliputian rope", "miniature cannon", "Gulliver's coat button".</p>
+        <div class="prompt-box">Create a professional prop reference sheet of [PROP NAME], based on the uploaded reference image or the written description. Show the prop as a clean production asset on a neutral plain background with a technical design-sheet layout. Include four views arranged in a grid: front view, side view, back view, and three-quarter view. Add one close-up detail panel showing the most important surface features, materials, and construction details. Keep scale, proportions, color, finish, wear, and surface texture perfectly consistent across every view. Use even studio lighting, soft shadow separation, and a sharp catalog-style presentation suitable for film previsualization. The prop should be isolated, centered, and easy to read, with no hands holding it, no environment, no text labels, and no decorative background elements.</div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-label">Location Sheet Prompt</div>
+        <p class="prompt-title">Upload the location photograph or Google Maps screenshot from Step 3. Replace [LOCATION NAME] — e.g. "Lilliputian beach at dawn", "open sea with anchored fleet".</p>
+        <div class="prompt-box">Create a professional location reference sheet of [LOCATION NAME OR TYPE OF LOCATION]. Present it as a production design board with a clean, neutral layout and multiple coordinated views of the same location. Include a wide establishing shot, a medium shot showing the main spatial relationship, a detail shot of a key environmental element, and a secondary angle that clarifies depth and layout. Keep the architecture, set dressing, materials, color palette, and atmospheric conditions consistent across all panels. Use cinematic but realistic lighting that matches the location, with clear spatial logic, accurate perspective, and strong readability for film planning. The environment should feel believable and usable for preproduction, with no people in frame, no motion blur, no text labels, and no unrelated objects.</div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-label">Costume Sheet Prompt</div>
+        <p class="prompt-title">Upload the costume photograph from Step 3. Replace [CHARACTER NAME] — e.g. "Gulliver — shipwrecked traveller", "Lilliputian Emperor — ceremonial dress".</p>
+        <div class="prompt-box">Create a professional costume reference sheet for [CHARACTER NAME]'s costume. Present it as a production wardrobe design board on a clean, neutral plain background. Include the following panels: a front full-body view of the complete costume, a back full-body view, a three-quarter view, and a flat-lay panel showing individual garment pieces spread out. Add a detail panel featuring close-up swatches of key fabrics, textures, embellishments, or accessories such as buttons, clasps, emblems, or patterns. Keep color accuracy, fabric texture, wear level, and accessory placement perfectly consistent across all panels. Use even, controlled studio lighting with soft shadow separation to reveal construction detail and material quality. Present the costume on a neutral mannequin or as a flat lay with no background clutter, no text labels, no additional characters, and no props unrelated to the costume itself. Output a crisp, print-ready reference suitable for wardrobe and continuity departments.</div>
+      </div>
+
+      <div class="subsection">
+        <h3>Quick-Paste Variants</h3>
+        <div class="prompt-short-grid">
+          <div class="prompt-short"><strong>Character</strong>Create a professional character turnaround sheet based on this reference image, with front, side, and back full-body views plus close-up portraits, neutral background, consistent anatomy, consistent lighting, clean technical layout, print-ready detail.</div>
+          <div class="prompt-short"><strong>Prop</strong>Create a professional prop sheet of this object with front, side, back, and three-quarter views, neutral background, consistent materials and proportions, studio lighting, catalog-style clarity.</div>
+          <div class="prompt-short"><strong>Location</strong>Create a professional location sheet of this environment with wide, medium, detail, and alternate angle views, consistent architecture and color palette, cinematic realism, production design board layout.</div>
+          <div class="prompt-short"><strong>Costume</strong>Create a professional costume reference sheet for this outfit with front, back, and three-quarter full-body views plus fabric detail swatches, neutral background, consistent color and texture, studio lighting, wardrobe board layout.</div>
+        </div>
+      </div>
+
+      <div class="flora-note">
+        <strong>FAUNA Tip</strong>
+        Use FAUNA to batch-generate all reference sheets: "Generate a character reference sheet for each actor photo using Nano Banana Pro, neutral background, turnaround layout." Select all uploaded source image nodes as context first.
+      </div>
+
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Image Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Nano Banana Pro</span>
+        <span class="node-badge model">Flux 2 Pro</span>
+        <span class="node-badge model">Flux 2 Max</span>
+        <span class="node-badge model">Flux Kontext Max</span>
+        <span class="node-badge model">Ideogram Character</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 05 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 05</span>
+      <div class="step-title-block">
+        <h2>Shot Breakdown</h2>
+        <div class="subtitle">Scene-by-scene shot list with full production metadata</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Break the chosen scene into individual shots. A defined shot list prevents continuity failures during video generation. The Text Node can generate a first-draft shot list from the shooting script; refine it in a spreadsheet.</p>
+      <div class="subsection">
+        <h3>Required Fields for Every Shot</h3>
+        <table class="shot-table">
+          <thead><tr><th>Field</th><th>Description</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Shot ID</strong></td><td>Scene + shot number (e.g. S01-SH03)</td><td>Links storyboard panel, video clip, and LED stage decision</td></tr>
+            <tr><td><strong>Shot Type</strong></td><td>Wide / Medium / Close-up / Insert / POV</td><td>Determines composition and LED stage eligibility</td></tr>
+            <tr><td><strong>Action Description</strong></td><td>What physically happens — movement, performance, events</td><td>Used directly in video prompts</td></tr>
+            <tr><td><strong>Dialogue</strong></td><td>Exact lines, or "No dialogue"</td><td>If omitted, assume no dialogue</td></tr>
+            <tr><td><strong>Sound Description</strong></td><td>Ambient sounds, practical audio</td><td>e.g. waves, crowd murmur, ropes straining</td></tr>
+            <tr><td><strong>Sound Design</strong></td><td>Music cue, emotional tone, effects, silence</td><td>e.g. "tense low drone — silence at cut"</td></tr>
+            <tr><td><strong>Characters</strong></td><td>Which characters appear — reference to character sheet ID</td><td></td></tr>
+            <tr><td><strong>Location</strong></td><td>Which location — reference to location sheet ID</td><td></td></tr>
+            <tr><td><strong>Props / Costumes</strong></td><td>Which prop and costume sheets apply</td><td></td></tr>
+            <tr><td><strong>LED Stage?</strong></td><td>Flag: AI-generated or LED stage replacement</td><td>Decided in Step 10 — leave blank for now</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flora-note">
+        <strong>FAUNA Tip</strong>
+        Paste your shooting script into the Text Node and prompt: "Break this script into a shot list. For each shot include: Shot ID, shot type, action description, dialogue if any, ambient sound, sound design note, characters present, and location."
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Text Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">External</span><span class="node-badge external">Google Sheets</span><span class="node-badge external">Excel</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 06 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 06</span>
+      <div class="step-title-block">
+        <h2>Storyboard Creation</h2>
+        <div class="subtitle">One panel per shot — rough sketch or text description</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Create a storyboard panel for every shot. Storyboards do not need to be polished — the goal is compositional clarity. Simple sketches or written descriptions work equally well at this stage. For shots flagged as potential LED stage replacements, the storyboard panel is especially important as it will define the camera framing on set.</p>
+      <div class="subsection">
+        <h3>Storyboard Options</h3>
+        <ul class="checklist">
+          <li><strong>Rough paper sketch</strong> — draw by hand, photograph, and file by shot ID.</li>
+          <li><strong>Text description</strong> — camera position, subject placement, depth, framing, key visual element.</li>
+          <li><strong>AI-generated panel</strong> — use the Image Node with actor photos, location sheets, and style preset together as inputs.</li>
+        </ul>
+      </div>
+      <div class="note">For <em>Gulliver's Travels</em>, pay special attention to scale relationships — the size contrast between Gulliver and the Lilliputians is the central visual challenge of the film.</div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Image Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Nano Banana Pro</span><span class="node-badge model">Flux 2 Max</span><span class="node-badge model">Imagen 4</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Physical</span><span class="node-badge physical">Paper sketch + photo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 07 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 07</span>
+      <div class="step-title-block">
+        <h2>Storyboard Refinement</h2>
+        <div class="subtitle">Consistency pass — character, style, scale, and continuity</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Review the full storyboard sequence before generating any video. This pass catches consistency problems early — when fixing them is fast.</p>
+      <div class="subsection">
+        <h3>What to Check</h3>
+        <ul class="checklist">
+          <li><strong>Character consistency</strong> — same face, hair, proportions, and costume in every shot. Cross-reference character sheets and the actor photographs from Step 3.</li>
+          <li><strong>Scale consistency</strong> — Gulliver-to-Lilliputian ratio must read correctly across all panels.</li>
+          <li><strong>Style consistency</strong> — colour palette, lighting direction, and rendering approach unified throughout.</li>
+          <li><strong>Costume continuity</strong> — correct costume in each shot, matching the scene's time and place.</li>
+          <li><strong>Narrative continuity</strong> — actions at the end of one shot connect logically to the next.</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3>How to Refine</h3>
+        <p>Use three reference inputs simultaneously: style preset + character sheet + storyboard sketch. Use Flux Kontext Max for scene extension while preserving spatial consistency. Use Ideogram Character for face identity correction. Generate 4 images minimum per regeneration.</p>
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Image Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Flux Kontext Max</span>
+        <span class="node-badge model">Ideogram Character</span>
+        <span class="node-badge model">Nano Banana Pro Inpainting</span>
+        <span class="node-badge model">Flux 2 Pro</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 08 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 08</span>
+      <div class="step-title-block">
+        <h2>Video Generation</h2>
+        <div class="subtitle">Image-to-video · one clip per shot</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Generate a video clip for every shot in the shot list. Upload the refined storyboard panel as the starting frame and write a specific action prompt. No single video model is best for every shot — select based on the type of action required.</p>
+      <div class="subsection">
+        <h3>Model Selection Guide</h3>
+        <ul class="checklist">
+          <li><strong>Kling 2.6 Pro</strong> — physics, weight, and action. Best for the fleet-pulling sequence (Scene 3) and rope-binding (Scene 1).</li>
+          <li><strong>Veo 3 / Veo 3.1</strong> — cinematic camera movement, atmospheric environments, landscape shots.</li>
+          <li><strong>Runway Gen-4 Turbo</strong> — character consistency across shots. Use when maintaining an actor's face across cuts is critical.</li>
+          <li><strong>Seedance</strong> — smooth movement, crowd scenes, wide establishing shots.</li>
+          <li><strong>Runway Aleph</strong> — high-fidelity image-to-video with strong motion quality.</li>
+        </ul>
+      </div>
+      <div class="flora-note">
+        <strong>FAUNA Tip</strong>
+        "Connect each storyboard image node to a Video Node using Kling 2.6 Pro. Use the action description from each shot's label as the prompt."
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Video Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Kling 2.6 Pro</span>
+        <span class="node-badge model">Veo 3.1</span>
+        <span class="node-badge model">Runway Gen-4 Turbo</span>
+        <span class="node-badge model">Seedance</span>
+        <span class="node-badge model">Runway Aleph</span>
+        <span class="node-badge model">Luma Ray 2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 09 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 09</span>
+      <div class="step-title-block">
+        <h2>Video Editing — First Cut</h2>
+        <div class="subtitle">Assembly · pacing · shot selection</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Import all generated clips and assemble the complete first cut of the film. This edit is the foundation for the LED stage decision in the next step — review every shot and identify which ones require real actor performance on a physical set.</p>
+      <div class="subsection">
+        <h3>Editing Approach</h3>
+        <ul class="checklist">
+          <li>Assemble clips in shot list order. Trim to the best moment within each clip.</li>
+          <li>If a clip does not work, return to Step 8 and regenerate in FLORA.</li>
+          <li>Place placeholder music and rough sound design to assess timing and pacing.</li>
+          <li>Review the completed first cut and flag shots for LED stage replacement — close-ups, face-heavy shots, and shots requiring nuanced actor performance. Mark these in the shot list (LED Stage? column).</li>
+        </ul>
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">External</span>
+        <span class="node-badge external">Adobe Premiere Pro</span><span class="node-badge external">DaVinci Resolve</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 10 — NEW: LED VIRTUAL PRODUCTION -->
+  <div class="step virtual-prod">
+    <div class="step-header">
+      <span class="step-number">STEP 10</span>
+      <div class="step-title-block">
+        <h2>LED Virtual Production Stage</h2>
+        <div class="subtitle">AI environments on LED volume · traditional camera · shot replacement</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>After completing the first cut, the AI-generated environments are brought into a real-time 3D pipeline and displayed on an LED virtual production stage. Shots that require detailed actor performance — close-ups, emotionally complex moments, and match shots — are re-filmed on stage with a traditional camera, inside the same AI-generated world at the same lighting conditions used throughout the AI workflow. These shots then replace their AI counterparts in the editing timeline.</p>
+
+      <div class="subsection">
+        <h3>Identifying Shots for LED Stage Replacement</h3>
+        <p>From the first cut, flag shots where the AI-generated clip is insufficient for the performance quality required:</p>
+        <ul class="checklist">
+          <li><strong>Close-ups and extreme close-ups</strong> — face detail, eye contact, subtle emotional expression that AI video cannot yet match convincingly.</li>
+          <li><strong>Match shots</strong> — shots that must cut together with adjacent AI-generated clips and require precise spatial continuity.</li>
+          <li><strong>Dialogue and reaction shots</strong> — any shot where lip movement, breath, and micro-expression are critical to the storytelling.</li>
+          <li><strong>Key performance moments</strong> — shots where the actor's live physicality defines the scene's impact.</li>
+        </ul>
+        <div class="vp-note">
+          <strong>Shot Types</strong>
+          <span class="shot-type-tag tag-ai">AI Generated</span> — wide shots, establishing shots, action sequences, visual effects-heavy shots<br>
+          <span class="shot-type-tag tag-led">LED Stage</span> — close-ups, face shots, dialogue, performance-critical moments, match shots
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>Environment Pipeline</h3>
+        <p>The AI-generated stills and environments produced in FLORA are exported through Marble AI (World Labs) and brought into Unreal Engine via the Volinga plugin as Gaussian Splat environments. These environments are then displayed in real time on the LED volume stage, surrounding the actors with the same visual world that was built in the AI workflow.</p>
+        <ul class="checklist">
+          <li>The lighting conditions on the LED wall match those defined in the AI image workflow — same colour temperature, direction, and intensity.</li>
+          <li>Actors perform inside the fully realized environment rather than against green screen, enabling natural reactions and authentic performances.</li>
+          <li>The virtual environment can be adjusted in real time on set — switching between locations or refining alignment with physical props and marks.</li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <h3>On-Stage Recording</h3>
+        <ul class="checklist">
+          <li>Record each flagged shot with a traditional camera on the LED stage.</li>
+          <li>Maintain the same framing, camera angle, and shot type as defined in the storyboard and shot list.</li>
+          <li>Record multiple takes per shot. Select the best take for editing.</li>
+          <li>Perform basic on-set post-production checks — colour match to AI-generated clips, exposure consistency — before wrapping each setup.</li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <h3>Shot Replacement in Edit</h3>
+        <p>After the LED stage recording session, return to the editing timeline. Replace each flagged AI-generated clip with the corresponding LED stage recording. Post-produce each LED stage shot before final assembly — colour grade to match the AI aesthetic, apply any necessary compositing, and ensure seamless continuity with the surrounding AI-generated clips.</p>
+      </div>
+
+      <div class="nodes-row">
+        <span class="label-sm">AI → 3D</span>
+        <span class="node-badge vp">Marble AI (World Labs)</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Unreal</span>
+        <span class="node-badge vp">Volinga Plugin</span>
+        <span class="node-badge vp">Unreal Engine</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">On Stage</span>
+        <span class="node-badge physical">LED Volume</span>
+        <span class="node-badge physical">Traditional Camera</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Post</span>
+        <span class="node-badge external">DaVinci Resolve</span>
+        <span class="node-badge external">Adobe Premiere Pro</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 11 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 11</span>
+      <div class="step-title-block">
+        <h2>Upscaling</h2>
+        <div class="subtitle">4K output · professional delivery resolution</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>With all shots confirmed — both AI-generated and LED stage recordings — upscale the AI-generated clips to 4K before final export. FLORA includes upscaling models directly in the Image Node. For video clips, use Topaz Video AI externally.</p>
+      <div class="subsection">
+        <h3>Upscaling Options</h3>
+        <ul class="checklist">
+          <li><strong>Topaz Upscaler (FLORA Image Node)</strong> — industry-standard. Faithful upscaling without hallucinated detail.</li>
+          <li><strong>Magnific Precision Upscaler V2</strong> — sharp edges and texture recovery. Use when fine surface detail matters.</li>
+          <li><strong>Magnific Creative Upscaler</strong> — adds stylistic enhancement during upscale.</li>
+          <li>For video clips: Topaz Video AI externally (Starlight Precise model, 4K, Precise mode).</li>
+        </ul>
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">Node</span><span class="node-badge">Image Node</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">Models</span>
+        <span class="node-badge model">Topaz Upscaler</span>
+        <span class="node-badge model">Magnific Precision Upscaler V2</span>
+        <span class="node-badge model">Magnific Creative Upscaler</span>
+        <span class="nodes-sep"></span>
+        <span class="label-sm">External</span><span class="node-badge external">Topaz Video AI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 12 -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-number">STEP 12</span>
+      <div class="step-title-block">
+        <h2>Final Post-Production</h2>
+        <div class="subtitle">Sound design · music · colour grade · export</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>With all clips — upscaled AI-generated shots and post-produced LED stage shots — assembled in the timeline, complete the film's final audio and visual layers.</p>
+      <div class="subsection">
+        <h3>Final Steps</h3>
+        <ul class="checklist">
+          <li><strong>Sound design</strong> — add ambient audio, practical sound effects, and foley per the shot breakdown sound descriptions.</li>
+          <li><strong>Music</strong> — implement all music cues defined in the shot breakdown sound design column.</li>
+          <li><strong>Dialogue</strong> — lay in recorded dialogue or AI-generated voice performance. For <em>Gulliver's Travels</em>, consider whether the Lilliputians speak an invented language with subtitles, or narration.</li>
+          <li><strong>Colour grade</strong> — apply a unified colour grade across all clips — AI-generated and LED stage footage — for full visual consistency. DaVinci Resolve recommended.</li>
+          <li><strong>Export</strong> — export the final film at 4K for delivery or screening.</li>
+        </ul>
+      </div>
+      <div class="nodes-row">
+        <span class="label-sm">External</span>
+        <span class="node-badge external">DaVinci Resolve</span>
+        <span class="node-badge external">Adobe Premiere Pro</span>
+        <span class="node-badge external">Adobe Audition</span>
+        <span class="node-badge external">ElevenLabs</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  AI Film Workflow (With VP) · Gulliver's Travels · FLORA + LED Virtual Production · 2026
+</footer>
+
+</body>
+</html>
